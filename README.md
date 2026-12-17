@@ -1,6 +1,6 @@
 ## <Monitorización de Servicio>
 
- Somos DevOps RC, S.A., una empresa dedicada a la monitorización de
+Somos DevOps RC, S.A., una empresa dedicada a la monitorización de
 sistemas informáticos, con sede en Coria del Río (Sevilla). En el servidor de
 nuestra oficina tenemos instalados Prometheus y Grafana. Monitorizamos
 sus parámetros básicos: CPU, memoria RAM, disco y red.
@@ -75,3 +75,11 @@ sudo ./scripts/setup.sh
 ### Licencia
 
 Este proyecto se distribuye bajo la licencia **GNU General Public License v3.0 (GPL-3.0)**. Consulta el archivo [LICENSE](LICENSE) para más detalles.
+
+## Colaboradores del Proyecto:
+
+Francisco López Pizarro
+
+Oscar Lavado Vega
+
+Daniel Silva Reina
