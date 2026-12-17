@@ -44,10 +44,26 @@ Todos los dashboards están versionados en `config/sevilla/grafana/dashboards/` 
 | **03 - Londres \| Base de Datos MariaDB** | `devops-londres` | [`03-londres.json`](../config/sevilla/grafana/dashboards/03-londres.json) |
 | **04 - Roma \| Firewall OPNsense / pfSense** *(preparado)* | `devops-roma` | [`04-roma.json`](../config/sevilla/grafana/dashboards/04-roma.json) |
 
-## Alertas y Roma *(Pendiente)*
+## Alertas configuradas (Telegram y Discord)
 
-- **Canales de alerta (Telegram y Discord):** pendientes de añadir el Bot Token / Chat ID de Telegram y la Webhook URL de Discord en Grafana Alerting (`Contact points` + `Notification policies` + reglas de alerta).
-- **Roma (`172.26.2.211`):** pendiente de desplegar y descomentar su *job* en [`config/sevilla/prometheus.yml`](../config/sevilla/prometheus.yml).
+En Grafana (`http://localhost:3000`) se han configurado los canales y reglas de alerta (plantillas sanitizadas en [`config/sevilla/grafana/alerting-examples/`](../config/sevilla/grafana/alerting-examples/), manteniendo las credenciales reales únicamente en la base de datos interna de Grafana):
+
+- **Contact Points:**
+  - `Telegram - DevOps RC` (`telegram`, bot `@Kikomolabot`)
+  - `Discord - DevOps RC` (`discord`, webhook `Grafanna Devops RC`)
+- **Notification Policy:** enrutamiento doble (`continue: true` hacia Telegram seguido de Discord) para cualquier alerta con etiqueta `severity`.
+- **Reglas activas (`DevOps RC - Infraestructura`):**
+  1. `Servidor Caído (Node Exporter)` (`up{job=~".*-node"} < 1`, `for: 30s`, `critical`)
+  2. `Servicio Web Apache Caído (Hanoil)` (`apache_up{job="hanoil-apache"} < 1`, `for: 30s`, `critical`)
+  3. `Servicio MariaDB Caído (Londres)` (`mysql_up{job="londres-mariadb"} < 1`, `for: 30s`, `critical`)
+  4. `Uso Alto de CPU (> 80%)` (`for: 1m`, `warning`)
+  5. `Uso Alto de Memoria RAM (> 85%)` (`for: 1m`, `warning`)
+
+![Estado y prueba de alertas en Grafana](../img/sevilla_alertas_estado.png)
+
+## Roma *(Pendiente)*
+
+- **Roma (`172.26.2.211`):** pendiente de desplegar el firewall OPNsense/pfSense y descomentar su *job* en [`config/sevilla/prometheus.yml`](../config/sevilla/prometheus.yml).
 
 ## Ubicación de registros (`logs`)
 

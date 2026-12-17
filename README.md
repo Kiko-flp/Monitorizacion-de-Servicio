@@ -41,7 +41,7 @@ DevOps RC, S.A. — Infraestructura de Monitorización
 │   ├── Prometheus (9090/TCP)                             -> Scraping cada 10s de los 6 targets activos
 │   ├── Grafana (3000/TCP)                                -> 1 dashboard general + 4 individuales aprovisionados
 │   ├── node_exporter (9100/TCP)                          -> Métricas locales de CPU, RAM, disco y red
-│   └── Alerting                                          -> Canales Telegram y Discord [PENDIENTE DE CREDENCIALES]
+│   └── Alerting                                          -> 2 canales (Telegram + Discord) + 5 reglas [OPERATIVO]
 │
 ├── 🔵 Hanoil (172.26.2.61)                               <- Servidor Web [OPERATIVO]
 │   ├── Apache2 (80/TCP)                                  -> Publicación web + mod_status (/server-status local)
@@ -100,6 +100,9 @@ sudo EXPORTER_DB_PASS="<CONTRASENA_SEGURA>" ./scripts/setup.sh --role londres
 - **Dashboard individual de Londres (desde Grafana):**
   ![Dashboard Londres Grafana](img/grafana_dashboard_londres.png)
 
+- **Alertas configuradas y probadas (Telegram y Discord):**
+  ![Alerting Grafana Telegram y Discord](img/sevilla_alertas_estado.png)
+
 #### Hanoil (`172.26.2.61`) — Servidor Web y Exporters
 - **Estado de servicios, puertos y comprobación `curl`:**
   ![Estado de Hanoil](img/hanoil_servicios_estado.png)
@@ -118,7 +121,6 @@ sudo EXPORTER_DB_PASS="<CONTRASENA_SEGURA>" ./scripts/setup.sh --role londres
 
 #### Pendientes de añadir
 - *(Pendiente)* Despliegue y capturas de monitorización de **Roma** (`172.26.2.211` — Firewall OPNsense/pfSense).
-- *(Pendiente)* Configuración y capturas de prueba de alertas (**Telegram** y **Discord**).
 
 ### Licencia
 

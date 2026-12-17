@@ -1,0 +1,47 @@
+[
+  {
+    "title": "Servidor Caído (Node Exporter)",
+    "ruleGroup": "DevOps RC - Infraestructura",
+    "expr": "up{job=~\".*-node\"}",
+    "condition": "last < 1",
+    "for": "30s",
+    "severity": "critical",
+    "summary": "El nodo {{ $labels.host }} ({{ $labels.instance }}) no responde a Prometheus."
+  },
+  {
+    "title": "Servicio Web Apache Caído (Hanoil)",
+    "ruleGroup": "DevOps RC - Infraestructura",
+    "expr": "apache_up{job=\"hanoil-apache\"}",
+    "condition": "last < 1",
+    "for": "30s",
+    "severity": "critical",
+    "summary": "Apache2 en Hanoil ({{ $labels.instance }}) no responde."
+  },
+  {
+    "title": "Servicio MariaDB Caído (Londres)",
+    "ruleGroup": "DevOps RC - Infraestructura",
+    "expr": "mysql_up{job=\"londres-mariadb\"}",
+    "condition": "last < 1",
+    "for": "30s",
+    "severity": "critical",
+    "summary": "MariaDB en Londres ({{ $labels.instance }}) no responde."
+  },
+  {
+    "title": "Uso Alto de CPU (> 80%)",
+    "ruleGroup": "DevOps RC - Infraestructura",
+    "expr": "100 - (avg by (host) (rate(node_cpu_seconds_total{job=~\".*-node\",mode=\"idle\"}[1m])) * 100)",
+    "condition": "last > 80",
+    "for": "1m",
+    "severity": "warning",
+    "summary": "Uso de CPU elevado en {{ $labels.host }} (> 80%)."
+  },
+  {
+    "title": "Uso Alto de Memoria RAM (> 85%)",
+    "ruleGroup": "DevOps RC - Infraestructura",
+    "expr": "(1 - (node_memory_MemAvailable_bytes{job=~\".*-node\"} / node_memory_MemTotal_bytes{job=~\".*-node\"})) * 100",
+    "condition": "last > 85",
+    "for": "1m",
+    "severity": "warning",
+    "summary": "Uso de memoria RAM elevado en {{ $labels.host }} (> 85%)."
+  }
+]

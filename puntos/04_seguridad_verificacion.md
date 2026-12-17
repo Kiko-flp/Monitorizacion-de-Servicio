@@ -23,8 +23,11 @@ Las pruebas se ejecutaron desde `PC211` (`172.26.19.58`) verificando conectivida
 - Contenedores `sevilla-node-exporter`, `sevilla-prometheus` y `sevilla-grafana` en estado `Up`.
 - `http://localhost:9090/-/healthy` responde saludable y los **6 targets activos** (`prometheus`, `sevilla-node`, `hanoil-node`, `hanoil-apache`, `londres-node`, `londres-mariadb`) están en estado `UP`.
 - `http://localhost:3000/api/health` responde `"database": "ok"` con los **5 dashboards** cargados y graficando métricas reales.
+- **Alertas en Grafana:** configurados los *Contact Points* **Telegram - DevOps RC** y **Discord - DevOps RC** con doble envío en la *Notification Policy*, **5 reglas activas** (`health=ok`) y entrega verificada (`status=success`).
 
 ![Targets activos en Prometheus](../img/sevilla_prometheus_targets.png)
+
+![Alerting Grafana Telegram y Discord](../img/sevilla_alertas_estado.png)
 
 ![Dashboard General en Grafana](../img/grafana_dashboard_general.png)
 
