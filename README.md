@@ -1,4 +1,4 @@
-## Monitorización de Servicio>
+## Monitorización de Servicio
 
 Somos DevOps RC, S.A., una empresa dedicada a la monitorización de
 sistemas informáticos, con sede en Coria del Río (Sevilla). En el servidor de
