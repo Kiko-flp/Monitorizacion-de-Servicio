@@ -1,5 +1,23 @@
 # 3. Instalación y configuración
 
+## Sevilla (`172.26.19.58` / `PC211`) — Prometheus, Node Exporter y Grafana
+
+Sevilla se ha desplegado localmente mediante **Docker Compose** con la configuración versionada en [`config/sevilla/`](../config/sevilla/):
+
+1. **Archivo [`config/sevilla/docker-compose.yml`](../config/sevilla/docker-compose.yml):** levanta `sevilla-node-exporter` (`:9100`), `sevilla-prometheus` (`:9090`) y `sevilla-grafana` (`:3000`) en `network_mode: host` con volúmenes persistentes `prometheus_data` y `grafana_data`.
+2. **Archivo [`config/sevilla/prometheus.yml`](../config/sevilla/prometheus.yml):** define el *scrape* cada `10s` para los 6 targets activos (`prometheus`, `sevilla-node`, `hanoil-node`, `hanoil-apache`, `londres-node`, `londres-mariadb`) y deja preparado el bloque comentado para `roma-node`.
+3. **Provisioning automático en Grafana:**
+   - *Data Source* por defecto `Prometheus` (`http://localhost:9090`) en [`config/sevilla/grafana/provisioning/datasources/prometheus.yml`](../config/sevilla/grafana/provisioning/datasources/prometheus.yml).
+   - Proveedor de dashboards `DevOps RC` en [`config/sevilla/grafana/provisioning/dashboards/dashboards.yml`](../config/sevilla/grafana/provisioning/dashboards/dashboards.yml).
+   - Los **5 dashboards JSON** en `config/sevilla/grafana/dashboards/`: `00-general.json`, `01-sevilla.json`, `02-hanoil.json`, `03-londres.json` y `04-roma.json`.
+4. **Puesta en marcha:**
+   ```bash
+   cd config/sevilla
+   docker compose up -d
+   ```
+
+---
+
 ## Hanoil (`172.26.2.61`) — Servidor Web y Exporters
 
 ### 1. Instalación de paquetes
@@ -70,13 +88,9 @@ En Debian 13, la unidad `prometheus-mysqld-exporter.service` se ejecuta con el u
 
 ---
 
-## Sevilla (IP dinámica) — Prometheus y Grafana *(Pendiente)*
-
-*(Espacio reservado para documentar la instalación de Prometheus y Grafana en Sevilla. El bloque de `scrape_configs` para integrar Hanoil y Londres ya está preparado en [`config/sevilla/prometheus-targets-hanoil-londres.yml`](../config/sevilla/prometheus-targets-hanoil-londres.yml)).*
-
 ## Roma (`172.26.2.211`) — Firewall OPNsense / pfSense *(Pendiente)*
 
-*(Espacio reservado para documentar la configuración del firewall Roma y la exposición de sus métricas hacia Sevilla).*
+*(Espacio reservado para documentar la configuración del firewall Roma y activar su target en `config/sevilla/prometheus.yml`).*
 
 ## Automatización
 

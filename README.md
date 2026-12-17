@@ -14,19 +14,22 @@ un firewall pfSense u OPNsense.
 
 Antes de desplegar el entorno, las máquinas deben cumplir:
 
-- **Sistema operativo:** Debian 13 (Trixie) en contenedores LXC de Proxmox para Sevilla, Hanoil y Londres; OPNsense o pfSense para Roma. Acceso `root` / `su` o `sudo`.
+- **Sistema operativo:**
+  - **Sevilla:** Ubuntu 26.04 LTS local (`PC211`) con Docker y Docker Compose v5.
+  - **Hanoil y Londres:** Debian 13 (Trixie) en contenedores LXC de Proxmox con acceso `root` / `su`.
+  - **Roma:** OPNsense o pfSense *(pendiente)*.
 - **Red / Puertos:**
   - `22/TCP` (SSH): administración remota restringida mediante clave pública.
   - `80/TCP` (HTTP): servidor web Apache2 en **Hanoil** (`172.26.2.61`).
   - `3306/TCP` (MariaDB): solo escucha local (`127.0.0.1`) en **Londres** (`172.26.2.111`).
-  - `9100/TCP` (`prometheus-node-exporter`): métricas de sistema (CPU, disco, memoria y red) en los nodos Debian.
+  - `9100/TCP` (`node_exporter`): métricas de sistema (CPU, disco, memoria y red) en Sevilla, Hanoil y Londres.
   - `9117/TCP` (`prometheus-apache-exporter`): métricas del servicio web Apache2 en **Hanoil**.
   - `9104/TCP` (`prometheus-mysqld-exporter`): métricas del servicio MariaDB en **Londres**.
-  - `9090/TCP` (Prometheus) y `3000/TCP` (Grafana): servidor central **Sevilla** *(en despliegue)*.
-- **Paquetes requeridos:**
+  - `9090/TCP` (Prometheus) y `3000/TCP` (Grafana): servidor central **Sevilla** (`172.26.19.58` / `localhost`).
+- **Paquetes / Contenedores requeridos:**
+  - **Sevilla:** `docker`, `docker compose`, imágenes `prom/prometheus`, `prom/node-exporter` y `grafana/grafana`.
   - **Hanoil:** `apache2`, `prometheus-node-exporter`, `prometheus-apache-exporter`, `curl`.
   - **Londres:** `mariadb-server`, `prometheus-node-exporter`, `prometheus-mysqld-exporter`, `curl`.
-  - **Sevilla:** `prometheus`, `grafana` *(pendiente de integración)*.
 
 ### Esquema de infraestructura y servicios
 
@@ -34,10 +37,11 @@ Antes de desplegar el entorno, las máquinas deben cumplir:
 
 ```text
 DevOps RC, S.A. — Infraestructura de Monitorización
-├── 🟣 Sevilla (IP dinámica / DHCP)                       <- Servidor central de monitorización (en progreso)
-│   ├── Prometheus (9090/TCP)                             -> Recolección de métricas (scraping) cada 15s
-│   ├── Grafana (3000/TCP)                                -> 4 dashboards individuales + 1 dashboard general
-│   └── Alerting                                          -> Notificaciones por Telegram y Discord
+├── 🟣 Sevilla (PC211 / IP dinámica 172.26.19.58)         <- Servidor central [OPERATIVO - Docker Compose]
+│   ├── Prometheus (9090/TCP)                             -> Scraping cada 10s de los 6 targets activos
+│   ├── Grafana (3000/TCP)                                -> 1 dashboard general + 4 individuales aprovisionados
+│   ├── node_exporter (9100/TCP)                          -> Métricas locales de CPU, RAM, disco y red
+│   └── Alerting                                          -> Canales Telegram y Discord [PENDIENTE DE CREDENCIALES]
 │
 ├── 🔵 Hanoil (172.26.2.61)                               <- Servidor Web [OPERATIVO]
 │   ├── Apache2 (80/TCP)                                  -> Publicación web + mod_status (/server-status local)
@@ -47,10 +51,10 @@ DevOps RC, S.A. — Infraestructura de Monitorización
 ├── 🔵 Londres (172.26.2.111)                             <- Servidor de Bases de Datos [OPERATIVO]
 │   ├── 🟠 MariaDB (127.0.0.1:3306)                       -> Base de datos aislada en loopback
 │   ├── prometheus-node-exporter (9100/TCP)               -> Métricas de CPU, RAM, disco y red
-│   └── prometheus-mysqld-exporter (9104/TCP)             -> Métricas de MariaDB (mysql_up, conexiones, uptime)
+│   └── prometheus-mysqld-exporter (9104/TCP)             -> Métricas de MariaDB (mysql_up, conexiones, queries)
 │
 └── 🟢 Roma (172.26.2.211)                                <- Firewall OPNsense / pfSense [PENDIENTE]
-    └── Exporter / SNMP / Node Exporter                   -> Métricas de CPU, RAM, disco, red y estado
+    └── Exporter / SNMP / Node Exporter                   -> Dashboard 04-roma preparado en Grafana
 ```
 
 ### Índice de contenido
@@ -70,37 +74,51 @@ DevOps RC, S.A. — Infraestructura de Monitorización
 git clone https://github.com/Kiko-flp/Monitorizacion-de-Servicio.git
 cd Monitorizacion-de-Servicio
 
-# 2. Desplegar en un nodo Debian 13 (como root)
+# 2. Levantar Sevilla localmente con Docker Compose (Prometheus + Grafana + Node Exporter)
+cd config/sevilla && docker compose up -d && cd ../..
+
+# 3. Desplegar en un nodo Debian 13 (como root)
 sudo ./scripts/setup.sh --role hanoil
 # o para Londres (pasando la contraseña para el usuario exporter de MariaDB):
 sudo EXPORTER_DB_PASS="<CONTRASENA_SEGURA>" ./scripts/setup.sh --role londres
 
-# 3. Verificar conectividad y métricas desde el equipo de administración o Sevilla
+# 4. Verificar Sevilla, Hanoil y Londres
 ./scripts/verificar.sh
 ```
 
 ### Capturas de funcionamiento y verificación
+
+#### Sevilla (`172.26.19.58` / `localhost`) — Prometheus y Grafana
+- **Targets activos en Prometheus (`http://localhost:9090/targets`):**
+  ![Prometheus Targets](img/sevilla_prometheus_targets.png)
+- **Dashboard General (4 nodos + servicios):**
+  ![Dashboard General Grafana](img/grafana_dashboard_general.png)
+- **Dashboard individual de Sevilla:**
+  ![Dashboard Sevilla Grafana](img/grafana_dashboard_sevilla.png)
+- **Dashboard individual de Hanoil (desde Grafana):**
+  ![Dashboard Hanoil Grafana](img/grafana_dashboard_hanoil.png)
+- **Dashboard individual de Londres (desde Grafana):**
+  ![Dashboard Londres Grafana](img/grafana_dashboard_londres.png)
 
 #### Hanoil (`172.26.2.61`) — Servidor Web y Exporters
 - **Estado de servicios, puertos y comprobación `curl`:**
   ![Estado de Hanoil](img/hanoil_servicios_estado.png)
 - **Página web publicada en Apache2 (`http://172.26.2.61/`):**
   ![Web Hanoil](img/hanoil_web_apache.png)
-- **Métricas del sistema (`http://172.26.2.61:9100/metrics`) y de Apache (`http://172.26.2.61:9117/metrics`):**
+- **Métricas del sistema (`:9100`) y de Apache (`:9117`):**
   ![Node Exporter Hanoil](img/hanoil_node_exporter.png)
   ![Apache Exporter Hanoil](img/hanoil_apache_exporter.png)
 
 #### Londres (`172.26.2.111`) — MariaDB y Exporters
 - **Estado de servicios, puertos y comprobación `curl`:**
   ![Estado de Londres](img/londres_servicios_estado.png)
-- **Métricas del sistema (`http://172.26.2.111:9100/metrics`) y de MariaDB (`http://172.26.2.111:9104/metrics`):**
+- **Métricas del sistema (`:9100`) y de MariaDB (`:9104`):**
   ![Node Exporter Londres](img/londres_node_exporter.png)
   ![MySQLd Exporter Londres](img/londres_mysqld_exporter.png)
 
-#### Pendientes de añadir por el equipo
-- *(Pendiente)* Capturas de monitorización de **Sevilla** (Prometheus targets + Dashboards de Grafana).
-- *(Pendiente)* Capturas de monitorización de **Roma** (Firewall OPNsense/pfSense).
-- *(Pendiente)* Capturas de configuración y prueba de alertas (**Telegram** y **Discord**).
+#### Pendientes de añadir
+- *(Pendiente)* Despliegue y capturas de monitorización de **Roma** (`172.26.2.211` — Firewall OPNsense/pfSense).
+- *(Pendiente)* Configuración y capturas de prueba de alertas (**Telegram** y **Discord**).
 
 ### Licencia
 

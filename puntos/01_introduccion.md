@@ -15,12 +15,12 @@ Concretamente, se busca:
 
 La infraestructura del proyecto abarca los siguientes nodos (con identificador de grupo `xx = 11` para el direccionamiento IP estático en `172.26.2.0/16`):
 
-| Nodo | Sede / Rol | Direccionamiento | Estado en esta entrega |
+| Nodo | Sede / Rol | Direccionamiento | Estado actual |
 | :--- | :--- | :--- | :--- |
-| **Sevilla** | Servidor central (Prometheus + Grafana + Alertas) | IP dinámica (DHCP) | En progreso / pendiente de integración |
+| **Sevilla** | Servidor central (Prometheus + Grafana + Node Exporter) | IP dinámica (`PC211`, `172.26.19.58`) | **Desplegado y verificado (Docker Compose + 5 dashboards)** |
 | **Hanoil** | Servidor Web (Apache2) | `172.26.2.50 + 11` → `172.26.2.61` | **Desplegado y verificado** |
 | **Londres** | Base de Datos (MariaDB) | `172.26.2.100 + 11` → `172.26.2.111` | **Desplegado y verificado** |
-| **Roma** | Firewall (OPNsense / pfSense) | `172.26.2.200 + 11` → `172.26.2.211` | Pendiente de despliegue |
+| **Roma** | Firewall (OPNsense / pfSense) | `172.26.2.200 + 11` → `172.26.2.211` | Pendiente de despliegue *(dashboard preparado)* |
 
 ### Estructura prevista de la memoria y presentación
 

@@ -1,9 +1,11 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Script de verificación remota de Hanoil (web + exporters) y Londres (MariaDB + exporters).
+# Script de verificación remota y local de Sevilla (Prometheus + Grafana + Node Exporter),
+# Hanoil (web + exporters) y Londres (MariaDB + exporters).
 # Uso: ./scripts/verificar.sh [--help]
 
+SEVILLA_IP="${SEVILLA_IP:-127.0.0.1}"
 HANOIL_IP="${HANOIL_IP:-172.26.2.61}"
 LONDRES_IP="${LONDRES_IP:-172.26.2.111}"
 
@@ -15,6 +17,7 @@ Opciones:
   -h, --help    Muestra esta ayuda y sale
 
 Variables de entorno opcionales:
+  SEVILLA_IP    IP de Sevilla (por defecto: 127.0.0.1)
   HANOIL_IP     IP de Hanoil (por defecto: 172.26.2.61)
   LONDRES_IP    IP de Londres (por defecto: 172.26.2.111)
 EOF
@@ -52,6 +55,44 @@ comprobar_node_exporter() {
   fi
 }
 
+echo "[*] Verificando Sevilla (${SEVILLA_IP})..."
+comprobar_node_exporter "Sevilla" "${SEVILLA_IP}"
+
+if curl -fsS --max-time 5 "http://${SEVILLA_IP}:9090/-/healthy" >/dev/null; then
+  echo "OK   [Sevilla] Prometheus (:9090) saludable"
+else
+  echo "FAIL [Sevilla] Prometheus (:9090) no responde en /-/healthy" >&2
+  fallos=$((fallos + 1))
+fi
+
+if targets_json="$(curl -fsS --max-time 5 "http://${SEVILLA_IP}:9090/api/v1/targets")"; then
+  if python3 -c '
+import json, sys
+data = json.load(sys.stdin)["data"]["activeTargets"]
+expected = {"prometheus", "sevilla-node", "hanoil-node", "hanoil-apache", "londres-node", "londres-mariadb"}
+up = {t["labels"].get("job") for t in data if t.get("health") == "up"}
+missing = sorted(expected - up)
+if missing:
+    print("Targets no activos:", ", ".join(missing), file=sys.stderr)
+    sys.exit(1)
+print(f"OK   [Sevilla] Todos los targets activos en Prometheus ({len(up)}/{len(expected)})")
+' <<<"${targets_json}"; then
+    :
+  else
+    fallos=$((fallos + 1))
+  fi
+else
+  echo "FAIL [Sevilla] No se pudo consultar /api/v1/targets en Prometheus" >&2
+  fallos=$((fallos + 1))
+fi
+
+if curl -fsS --max-time 5 "http://${SEVILLA_IP}:3000/api/health" | grep -q '"database"[[:space:]]*:[[:space:]]*"ok"'; then
+  echo "OK   [Sevilla] Grafana (:3000) operativo"
+else
+  echo "FAIL [Sevilla] Grafana (:3000) no responde saludable" >&2
+  fallos=$((fallos + 1))
+fi
+
 echo "[*] Verificando Hanoil (${HANOIL_IP})..."
 http_code="$(curl -sS -o /dev/null -w '%{http_code}' --max-time 5 "http://${HANOIL_IP}/" || true)"
 if [[ "${http_code}" == "200" ]]; then
@@ -85,4 +126,4 @@ if [[ "${fallos}" -gt 0 ]]; then
   exit 1
 fi
 
-echo "[+] Verificación completada: Hanoil y Londres operativos."
+echo "[+] Verificación completada: Sevilla, Hanoil y Londres operativos."
