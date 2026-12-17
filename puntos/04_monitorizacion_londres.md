@@ -8,14 +8,17 @@
    apt-get install -y mariadb-server prometheus-node-exporter prometheus-mysqld-exporter curl
    systemctl enable --now mariadb prometheus-node-exporter
    ```
-2. **Creación del usuario de monitorización con mínimo privilegio:**
-   ```sql
-   CREATE USER IF NOT EXISTS 'exporter'@'localhost' IDENTIFIED BY '<CONTRASENA_SEGURA>';
-   GRANT PROCESS, REPLICATION CLIENT, SELECT ON *.* TO 'exporter'@'localhost';
-   FLUSH PRIVILEGES;
-   ```
-3. **Configuración de `prometheus-mysqld-exporter`:**
-   - Se crea `/var/lib/prometheus/.my.cnf` tomando como base [`config/londres/my.cnf.example`](../config/londres/my.cnf.example) (socket `/run/mysqld/mysqld.sock`), con propietario `prometheus:prometheus` y permisos `0600`.
+2. **Creación del usuario de monitorización y configuración de MariaDB:**
+   - MariaDB escucha únicamente en loopback (`bind-address = 127.0.0.1`), según [`config/londres/mariadb/50-server.cnf`](../config/londres/mariadb/50-server.cnf).
+   - Usuario de mínimos privilegios definido en [`config/londres/mariadb/exporter-user.sql`](../config/londres/mariadb/exporter-user.sql):
+     ```sql
+     CREATE USER IF NOT EXISTS 'exporter'@'localhost' IDENTIFIED BY '<CONTRASENA_SEGURA>';
+     GRANT PROCESS, REPLICATION CLIENT, SELECT ON *.* TO 'exporter'@'localhost';
+     FLUSH PRIVILEGES;
+     ```
+3. **Configuración de los exporters:**
+   - `prometheus-node-exporter`: entorno en [`config/londres/prometheus-node-exporter.default`](../config/londres/prometheus-node-exporter.default).
+   - `prometheus-mysqld-exporter`: se crea `/var/lib/prometheus/.my.cnf` tomando como base [`config/londres/my.cnf.example`](../config/londres/my.cnf.example) (socket `/run/mysqld/mysqld.sock`), con propietario `prometheus:prometheus` y permisos `0600`.
    - Se configura `/etc/default/prometheus-mysqld-exporter` con [`config/londres/prometheus-mysqld-exporter.default`](../config/londres/prometheus-mysqld-exporter.default):
      ```ini
      ARGS="--config.my-cnf=/var/lib/prometheus/.my.cnf"

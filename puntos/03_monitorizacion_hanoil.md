@@ -8,8 +8,9 @@
    apt-get install -y apache2 prometheus-node-exporter prometheus-apache-exporter curl
    ```
 2. **Habilitación de `mod_status` y página web:**
-   - El exporter `prometheus-apache-exporter` consulta localmente `http://localhost/server-status?auto`, habilitado mediante `a2enmod status` con la restricción `Require local` en `/etc/apache2/mods-enabled/status.conf`.
-   - Se despliega [`config/hanoil/index.html`](../config/hanoil/index.html) en `/var/www/html/index.html`.
+   - El exporter `prometheus-apache-exporter` consulta localmente `http://localhost/server-status?auto`, habilitado mediante `a2enmod status` con [`config/hanoil/apache2/status.conf`](../config/hanoil/apache2/status.conf) (`Require local`, `ExtendedStatus On`).
+   - VirtualHost principal en [`config/hanoil/apache2/000-default.conf`](../config/hanoil/apache2/000-default.conf) y página de presentación [`config/hanoil/index.html`](../config/hanoil/index.html) en `/var/www/html/index.html`.
+   - Entornos de los exporters en [`prometheus-node-exporter.default`](../config/hanoil/prometheus-node-exporter.default) y [`prometheus-apache-exporter.default`](../config/hanoil/prometheus-apache-exporter.default).
 3. **Arranque de servicios:**
    ```bash
    systemctl enable --now apache2 prometheus-node-exporter prometheus-apache-exporter

@@ -75,11 +75,13 @@ DevOps RC, S.A. — Red 172.26.0.0/16
 
 | Recurso | Descripción | Ruta |
 | :--- | :--- | :--- |
+| Mapa completo de `config/` | Relación de cada fichero montado con su ruta real en los 4 servidores | [config/README.md](config/README.md) |
 | Stack de Sevilla | `docker-compose.yml`, `prometheus.yml` y provisioning de Grafana | [config/sevilla/](config/sevilla/) |
 | Dashboards de Grafana | 1 general (`00-general.json`) + 4 individuales (`01` a `04`) | [config/sevilla/grafana/dashboards/](config/sevilla/grafana/dashboards/) |
 | Plantillas de alertas | Contact points, política y 5 reglas sanitizadas | [config/sevilla/grafana/alerting-examples/](config/sevilla/grafana/alerting-examples/) |
-| Configuración de Hanoil | Página web publicada en Apache2 (`index.html`) | [config/hanoil/](config/hanoil/) |
-| Configuración de Londres | Plantillas `.my.cnf` y entorno de `prometheus-mysqld-exporter` | [config/londres/](config/londres/) |
+| Configuración de Hanoil | Apache2 (`000-default.conf`, `status.conf`), `index.html` y defaults de exporters | [config/hanoil/](config/hanoil/) |
+| Configuración de Londres | MariaDB (`50-server.cnf`, `exporter-user.sql`), `.my.cnf` y defaults de exporters | [config/londres/](config/londres/) |
+| Configuración de Roma | OPNsense (`node_exporter.rc.conf`, `<NodeExporter>` XML y resumen de red) | [config/roma/](config/roma/) |
 | Script de despliegue | Instalación automatizada para Hanoil y Londres (`--role`) | [scripts/setup.sh](scripts/setup.sh) |
 | Script de verificación | Comprobación integral de Sevilla, Hanoil, Londres y Roma | [scripts/verificar.sh](scripts/verificar.sh) |
 
@@ -89,8 +91,6 @@ Este proyecto se distribuye bajo la licencia **GNU General Public License v3.0 (
 
 ## Colaboradores del Proyecto
 
-Francisco López Pizarro
-
-Oscar Lavado Vega
-
-Daniel Silva Reina
+- [Francisco López Pizano](https://github.com/Kiko-flp)
+- [Óscar Lavado Vega](https://github.com/Mr-Folio)
+- [Daniel Silva Reina](https://github.com/JohnDSil)

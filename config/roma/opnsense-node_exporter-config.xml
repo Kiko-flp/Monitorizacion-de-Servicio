@@ -1,0 +1,17 @@
+<!-- Bloque <NodeExporter> en /conf/config.xml (Roma - OPNsense 26.7.11p2) -->
+<NodeExporter version="0.2.0" description="node_exporter configuration">
+  <enabled>1</enabled>
+  <listenaddress>0.0.0.0</listenaddress>
+  <listenport>9100</listenport>
+  <cpu>1</cpu>
+  <exec>0</exec>
+  <filesystem>1</filesystem>
+  <loadavg>1</loadavg>
+  <meminfo>1</meminfo>
+  <netdev>1</netdev>
+  <time>1</time>
+  <devstat>0</devstat>
+  <interrupts>0</interrupts>
+  <ntp>0</ntp>
+  <zfs>0</zfs>
+</NodeExporter>
