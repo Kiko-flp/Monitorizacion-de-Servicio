@@ -1,0 +1,7 @@
+# Plantilla para /var/lib/prometheus/.my.cnf en Londres (172.26.2.111)
+# Propietario: prometheus:prometheus | Permisos: 0600
+
+[client]
+user=exporter
+password=<CONTRASENA_EXPORTER>
+socket=/run/mysqld/mysqld.sock

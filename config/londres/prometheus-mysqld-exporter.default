@@ -1,0 +1,2 @@
+# Archivo de entorno para /etc/default/prometheus-mysqld-exporter en Londres (172.26.2.111)
+ARGS="--config.my-cnf=/var/lib/prometheus/.my.cnf"
