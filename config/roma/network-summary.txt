@@ -1,0 +1,19 @@
+# Resumen de red y gestión del plugin os-node_exporter en Roma (OPNsense 26.7.11p2)
+
+- Hostname: OPNsense.internal
+- Sistema: OPNsense 26.7.11p2 (amd64 / FreeBSD 15)
+- Interfaz LAN (vtnet0): 172.26.2.211/16 (DHCP deshabilitado en LAN)
+- Interfaz WAN (vtnet1): 172.26.24.193/16
+- Gateway por defecto: 172.26.0.1
+- Regla pf aplicada en LAN (vtnet0):
+  pass in quick on vtnet0 inet from (vtnet0:network) to any flags S/SA keep state
+
+# Paquetes instalados
+- os-node_exporter 1.2
+- node_exporter 1.11.0_10
+
+# Comandos de gestión OPNsense (configctl)
+configctl template reload OPNsense/NodeExporter
+configctl node_exporter restart
+configctl node_exporter status
+sockstat -4 -l | grep 9100

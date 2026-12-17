@@ -1,0 +1,14 @@
+# Parámetros activos en /etc/mysql/mariadb.conf.d/50-server.cnf (Londres - 172.26.2.111)
+[server]
+
+[mariadbd]
+pid-file                = /run/mysqld/mysqld.pid
+basedir                 = /usr
+bind-address            = 127.0.0.1
+expire_logs_days        = 10
+
+[embedded]
+
+[mariadbd]
+
+[mariadb-11.8]

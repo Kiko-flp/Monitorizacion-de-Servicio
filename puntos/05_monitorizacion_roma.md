@@ -13,7 +13,8 @@ El nodo **Roma** ejecuta **OPNsense 26.7.11p2 (`amd64` / FreeBSD 15)** sobre Pro
    pkg install -y os-node_exporter
    ```
 3. **Activación nativa en `/conf/config.xml` y recarga con `configctl`:**
-   - En OPNsense, el plugin `os-node_exporter` genera `/etc/rc.conf.d/node_exporter` a partir de la sección `<NodeExporter>` de `/conf/config.xml`.
+   - En OPNsense, el plugin `os-node_exporter` genera [`config/roma/node_exporter.rc.conf`](../config/roma/node_exporter.rc.conf) (`/etc/rc.conf.d/node_exporter`) a partir del bloque `<NodeExporter>` de `/conf/config.xml` ([`config/roma/opnsense-node_exporter-config.xml`](../config/roma/opnsense-node_exporter-config.xml)).
+   - Resumen de red, regla `pf` y comandos en [`config/roma/network-summary.txt`](../config/roma/network-summary.txt).
    - Se habilitaron los colectores necesarios (`enabled`, `cpu`, `filesystem`, `loadavg`, `meminfo`, `netdev`, `time`) escuchando en `0.0.0.0:9100`, y se aplicaron los cambios:
      ```sh
      configctl template reload OPNsense/NodeExporter
