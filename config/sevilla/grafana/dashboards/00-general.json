@@ -563,7 +563,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "(1 - (node_memory_MemAvailable_bytes{job=~\".*-node\"} / node_memory_MemTotal_bytes{job=~\".*-node\"})) * 100",
+          "expr": "((1 - (node_memory_MemAvailable_bytes{job=~\".*-node\"} / node_memory_MemTotal_bytes{job=~\".*-node\"})) * 100) or ((1 - ((node_memory_free_bytes{job=~\".*-node\"} + node_memory_inactive_bytes{job=~\".*-node\"} + node_memory_cache_bytes{job=~\".*-node\"}) / node_memory_size_bytes{job=~\".*-node\"})) * 100)",
           "legendFormat": "{{host}}"
         }
       ],
@@ -669,7 +669,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum by (host) (rate(node_network_receive_bytes_total{job=~\".*-node\",device!~\"lo|veth.*|docker.*|br-.*\"}[1m]))",
+          "expr": "sum by (host) (rate(node_network_receive_bytes_total{job=~\".*-node\",device!~\"lo.*|veth.*|docker.*|br-.*|pflog.*|enc.*|pfsync.*\"}[1m]))",
           "legendFormat": "{{host}}"
         }
       ],

@@ -59,7 +59,7 @@
               }
             }
           ],
-          "noValue": "PENDIENTE",
+          "noValue": "DOWN",
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -182,7 +182,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "(1 - (node_memory_MemAvailable_bytes{job=\"roma-node\"} / node_memory_MemTotal_bytes{job=\"roma-node\"})) * 100",
+          "expr": "((1 - ((node_memory_free_bytes{job=\"roma-node\"} + node_memory_inactive_bytes{job=\"roma-node\"} + node_memory_cache_bytes{job=\"roma-node\"}) / node_memory_size_bytes{job=\"roma-node\"})) * 100)",
           "instant": true
         }
       ],
@@ -369,7 +369,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "(1 - (node_memory_MemAvailable_bytes{job=\"roma-node\"} / node_memory_MemTotal_bytes{job=\"roma-node\"})) * 100",
+          "expr": "((1 - ((node_memory_free_bytes{job=\"roma-node\"} + node_memory_inactive_bytes{job=\"roma-node\"} + node_memory_cache_bytes{job=\"roma-node\"}) / node_memory_size_bytes{job=\"roma-node\"})) * 100)",
           "legendFormat": "RAM %"
         }
       ],
@@ -475,7 +475,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum(rate(node_network_receive_bytes_total{job=\"roma-node\",device!~\"lo|veth.*|docker.*|br-.*\"}[1m]))",
+          "expr": "sum(rate(node_network_receive_bytes_total{job=\"roma-node\",device!~\"lo.*|pflog.*|enc.*|pfsync.*\"}[1m]))",
           "legendFormat": "RX Bytes/s"
         },
         {
@@ -484,7 +484,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum(rate(node_network_transmit_bytes_total{job=\"roma-node\",device!~\"lo|veth.*|docker.*|br-.*\"}[1m]))",
+          "expr": "sum(rate(node_network_transmit_bytes_total{job=\"roma-node\",device!~\"lo.*|pflog.*|enc.*|pfsync.*\"}[1m]))",
           "legendFormat": "TX Bytes/s"
         }
       ],

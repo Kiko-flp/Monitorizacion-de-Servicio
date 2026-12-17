@@ -17,7 +17,7 @@ Antes de desplegar el entorno, las máquinas deben cumplir:
 - **Sistemas operativos:**
   - **Sevilla (`PC211`, IP dinámica `172.26.19.58`):** Ubuntu 26.04 LTS con Docker y Docker Compose v5.
   - **Hanoil (`172.26.2.61`) y Londres (`172.26.2.111`):** Debian 13 (Trixie) en contenedores LXC de Proxmox.
-  - **Roma (`172.26.2.211`):** OPNsense 26.7 (FreeBSD) en VM de Proxmox.
+  - **Roma (`172.26.2.211`):** OPNsense 26.7.11p2 (FreeBSD) en VM de Proxmox.
 - **Red y puertos (`172.26.0.0/16`):**
   - `22/TCP` (SSH): administración remota.
   - `80/TCP` (HTTP): servidor web Apache2 en **Hanoil** (`172.26.2.61`).
@@ -39,7 +39,7 @@ Antes de desplegar el entorno, las máquinas deben cumplir:
 ```text
 DevOps RC, S.A. — Red 172.26.0.0/16
 ├── 🟣 Sevilla (PC211 / IP dinámica 172.26.19.58)         <- Servidor central [OPERATIVO]
-│   ├── Prometheus (9090/TCP)                             -> Scraping cada 10s (targets activos)
+│   ├── Prometheus (9090/TCP)                             -> Scraping cada 10s (7/7 targets activos)
 │   ├── Grafana (3000/TCP)                                -> 1 dashboard general + 4 individuales
 │   ├── node_exporter (9100/TCP)                          -> Métricas locales de CPU, RAM, disco y red
 │   └── Alerting                                          -> Canales Telegram y Discord + 5 reglas [OPERATIVO]
@@ -54,7 +54,7 @@ DevOps RC, S.A. — Red 172.26.0.0/16
 │   ├── prometheus-node-exporter (9100/TCP)               -> Métricas de CPU, RAM, disco y red
 │   └── prometheus-mysqld-exporter (9104/TCP)             -> Métricas de MariaDB (mysql_up, conexiones, queries)
 │
-└── 🟢 Roma (172.26.2.211)                                <- Firewall OPNsense 26.7 [EN CONFIGURACIÓN]
+└── 🟢 Roma (172.26.2.211)                                <- Firewall OPNsense 26.7 [OPERATIVO]
     ├── WebGUI (80/443 TCP) + SSH (22/TCP)                -> Gestión del firewall perimetral
     └── os-node_exporter (9100/TCP)                       -> Métricas de CPU, RAM, disco y red -> Dashboard 04-roma
 ```
@@ -67,7 +67,7 @@ DevOps RC, S.A. — Red 172.26.0.0/16
 | 2 | [Monitorización de Sevilla](puntos/02_monitorizacion_sevilla.md) | Docker Compose, Prometheus (`:9090`), Grafana (`:3000`), PromQL y 5 dashboards | Operativo |
 | 3 | [Monitorización de Hanoil](puntos/03_monitorizacion_hanoil.md) | Apache2 (`:80`), `mod_status`, exporters (`:9100`, `:9117`), seguridad y capturas | Operativo |
 | 4 | [Monitorización de Londres](puntos/04_monitorizacion_londres.md) | MariaDB (`127.0.0.1:3306`), exporters (`:9100`, `:9104`), seguridad y capturas | Operativo |
-| 5 | [Monitorización de Roma](puntos/05_monitorizacion_roma.md) | Integración preparada del firewall OPNsense (`172.26.2.211`) y dashboard `04-roma.json` | En configuración |
+| 5 | [Monitorización de Roma](puntos/05_monitorizacion_roma.md) | Firewall OPNsense 26.7 (`172.26.2.211`), `os-node_exporter` (`:9100`) y capturas | Operativo |
 | 6 | [Configuración de alertas](puntos/06_configuracion_alertas.md) | Canales **Telegram** y **Discord**, política doble, 5 reglas y pruebas | Operativo |
 | 7 | [Exposición, scripts y backups](puntos/07_exposicion_demostracion.md) | Automatización (`setup.sh` / `verificar.sh`), backups y guion de demo | Operativo |
 
@@ -81,7 +81,7 @@ DevOps RC, S.A. — Red 172.26.0.0/16
 | Configuración de Hanoil | Página web publicada en Apache2 (`index.html`) | [config/hanoil/](config/hanoil/) |
 | Configuración de Londres | Plantillas `.my.cnf` y entorno de `prometheus-mysqld-exporter` | [config/londres/](config/londres/) |
 | Script de despliegue | Instalación automatizada para Hanoil y Londres (`--role`) | [scripts/setup.sh](scripts/setup.sh) |
-| Script de verificación | Comprobación integral de Sevilla, Hanoil y Londres | [scripts/verificar.sh](scripts/verificar.sh) |
+| Script de verificación | Comprobación integral de Sevilla, Hanoil, Londres y Roma | [scripts/verificar.sh](scripts/verificar.sh) |
 
 ## Licencia
 

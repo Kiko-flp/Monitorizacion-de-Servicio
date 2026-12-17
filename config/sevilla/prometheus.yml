@@ -45,10 +45,9 @@ scrape_configs:
           host: "Londres"
           servicio: "mariadb"
 
-  # Pendiente: descomentar cuando Roma (172.26.2.211) esté operativo
-  # - job_name: "roma-node"
-  #   static_configs:
-  #     - targets: ["172.26.2.211:9100"]
-  #       labels:
-  #         host: "Roma"
-  #         rol: "firewall"
+  - job_name: "roma-node"
+    static_configs:
+      - targets: ["172.26.2.211:9100"]
+        labels:
+          host: "Roma"
+          rol: "firewall"
