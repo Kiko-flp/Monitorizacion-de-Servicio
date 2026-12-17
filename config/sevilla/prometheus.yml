@@ -1,0 +1,53 @@
+global:
+  scrape_interval: 10s
+  evaluation_interval: 10s
+
+scrape_configs:
+  - job_name: "prometheus"
+    static_configs:
+      - targets: ["localhost:9090"]
+        labels:
+          host: "Sevilla"
+          rol: "central"
+
+  - job_name: "sevilla-node"
+    static_configs:
+      - targets: ["localhost:9100"]
+        labels:
+          host: "Sevilla"
+          rol: "central"
+
+  - job_name: "hanoil-node"
+    static_configs:
+      - targets: ["172.26.2.61:9100"]
+        labels:
+          host: "Hanoil"
+          rol: "web"
+
+  - job_name: "hanoil-apache"
+    static_configs:
+      - targets: ["172.26.2.61:9117"]
+        labels:
+          host: "Hanoil"
+          servicio: "apache2"
+
+  - job_name: "londres-node"
+    static_configs:
+      - targets: ["172.26.2.111:9100"]
+        labels:
+          host: "Londres"
+          rol: "mariadb"
+
+  - job_name: "londres-mariadb"
+    static_configs:
+      - targets: ["172.26.2.111:9104"]
+        labels:
+          host: "Londres"
+          servicio: "mariadb"
+
+  - job_name: "roma-node"
+    static_configs:
+      - targets: ["172.26.2.211:9100"]
+        labels:
+          host: "Roma"
+          rol: "firewall"

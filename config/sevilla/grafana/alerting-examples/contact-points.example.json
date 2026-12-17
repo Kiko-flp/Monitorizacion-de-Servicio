@@ -1,0 +1,21 @@
+[
+  {
+    "name": "Telegram - DevOps RC",
+    "type": "telegram",
+    "settings": {
+      "bottoken": "<TELEGRAM_BOT_TOKEN>",
+      "chatid": "<TELEGRAM_CHAT_ID>",
+      "parse_mode": "HTML"
+    },
+    "disableResolveMessage": false
+  },
+  {
+    "name": "Discord - DevOps RC",
+    "type": "discord",
+    "settings": {
+      "url": "<DISCORD_WEBHOOK_URL>",
+      "use_discord_username": false
+    },
+    "disableResolveMessage": false
+  }
+]
