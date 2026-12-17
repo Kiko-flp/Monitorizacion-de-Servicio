@@ -91,8 +91,6 @@ Este proyecto se distribuye bajo la licencia **GNU General Public License v3.0 (
 
 ## Colaboradores del Proyecto
 
-Francisco López Pizarro
-
-Oscar Lavado Vega
-
-Daniel Silva Reina
+- [Francisco López Pizano](https://github.com/Kiko-flp)
+- [Óscar Lavado Vega](https://github.com/Mr-Folio)
+- [Daniel Silva Reina](https://github.com/JohnDSil)
