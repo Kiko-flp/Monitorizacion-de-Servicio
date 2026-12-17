@@ -1,0 +1,19 @@
+# Copiar a /etc/systemd/system/<nombre-servicio>.service
+# Activar con:
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now <nombre-servicio>
+[Unit]
+Description=Bot de Telegram del proyecto (<nombre-proyecto>)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/<nombre-proyecto>
+EnvironmentFile=/etc/<nombre-proyecto>/telegram.env
+ExecStart=/usr/bin/python3 /usr/local/sbin/telegram-bot.py
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

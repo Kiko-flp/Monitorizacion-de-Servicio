@@ -1,0 +1,81 @@
+#!/usr/bin/env python3
+"""Plantilla base de bot de Telegram con menú /start y ReplyKeyboard en 2 columnas."""
+
+import json
+import os
+import time
+import urllib.request
+
+TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
+ALLOWED_CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
+API_URL = f"https://api.telegram.org/bot{TOKEN}"
+
+
+def tg_call(method: str, params: dict | None = None) -> dict:
+    data = json.dumps(params or {}).encode("utf-8")
+    req = urllib.request.Request(
+        f"{API_URL}/{method}",
+        data=data,
+        headers={"Content-Type": "application/json"},
+        method="POST",
+    )
+    with urllib.request.urlopen(req, timeout=35) as resp:
+        return json.loads(resp.read().decode("utf-8"))
+
+
+def register_commands() -> None:
+    cmds = [
+        {"command": "start", "description": "Iniciar bot y mostrar menú"},
+        {"command": "menu", "description": "Mostrar menú de botones"},
+        {"command": "estado", "description": "Ver estado del sistema"},
+    ]
+    tg_call("setMyCommands", {"commands": cmds})
+
+
+def send_menu(chat_id: str) -> None:
+    tg_call(
+        "sendMessage",
+        {
+            "chat_id": chat_id,
+            "text": "🤖 Panel de control\nSelecciona una opción del menú:",
+            "reply_markup": {
+                "keyboard": [
+                    ["🟢 Estado", "📋 Menú"],
+                ],
+                "resize_keyboard": True,
+                "is_persistent": True,
+            },
+        },
+    )
+
+
+def handle_text(chat_id: str, text: str) -> None:
+    t = text.strip()
+    if t in ("/start", "/menu", "📋 Menú"):
+        send_menu(chat_id)
+    elif t in ("/estado", "🟢 Estado"):
+        tg_call("sendMessage", {"chat_id": chat_id, "text": "✅ Bot operativo."})
+
+
+def main() -> None:
+    if not TOKEN or not ALLOWED_CHAT_ID:
+        raise SystemExit("Faltan TELEGRAM_BOT_TOKEN o TELEGRAM_CHAT_ID")
+
+    register_commands()
+    offset = 0
+    while True:
+        try:
+            res = tg_call("getUpdates", {"offset": offset, "timeout": 25})
+            for upd in res.get("result", []):
+                offset = upd["update_id"] + 1
+                msg = upd.get("message") or {}
+                chat_id = str(msg.get("chat", {}).get("id", ""))
+                text = msg.get("text", "")
+                if chat_id == ALLOWED_CHAT_ID and text:
+                    handle_text(chat_id, text)
+        except Exception:
+            time.sleep(3)
+
+
+if __name__ == "__main__":
+    main()
