@@ -1,8 +1,14 @@
-# Francisco López Pizano
+## <Monitorización de Servicio>
 
-## <Nombre del Proyecto>
+ Somos DevOps RC, S.A., una empresa dedicada a la monitorización de
+sistemas informáticos, con sede en Coria del Río (Sevilla). En el servidor de
+nuestra oficina tenemos instalados Prometheus y Grafana. Monitorizamos
+sus parámetros básicos: CPU, memoria RAM, disco y red.
 
-> Breve descripción del objetivo del proyecto, los servicios o tecnologías implementadas y su alcance.
+Actualmente también monitorizamos un servidor web situado en Hanói
+(Vietnam). Nos han contratado en Londres (Reino Unido) para monitorizar
+un servidor de bases de datos MariaDB y en Roma (Italia) para monitorizar
+un firewall pfSense u OPNsense.
 
 ### Prerrequisitos
 
